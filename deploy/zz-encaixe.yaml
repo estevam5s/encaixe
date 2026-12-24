@@ -1,0 +1,46 @@
+# 21/12/2026: Encaixe, loja de extensões do VS Code (contêiner encaixe, /opt/encaixe). DNS no Registro.br: A lojaextensoes.sysresearch.com.br -> 77.216.203.35
+http:
+  middlewares:
+    encaixe-ratelimit:
+      rateLimit:
+        average: 30
+        period: 1s
+        burst: 60
+    encaixe-upload:
+      buffering:
+        maxRequestBodyBytes: 67108864
+  routers:
+    https-encaixe-loja-v2:
+      rule: "Host(`lojaextensoes.sysresearch.com.br`)"
+      service: encaixe
+      entryPoints: [https]
+      priority: 100
+      middlewares: [compressao-estevam@file, encaixe-ratelimit, encaixe-upload]
+      tls:
+        certResolver: letsencrypt
+    http-encaixe-loja-v2:
+      rule: "Host(`lojaextensoes.sysresearch.com.br`)"
+      service: encaixe
+      entryPoints: [http]
+      priority: 100
+      middlewares: [redirect-to-https@file]
+    https-encaixe-sslip:
+      rule: "Host(`encaixe.77-216-203-35.sslip.io`)"
+      service: encaixe
+      entryPoints: [https]
+      priority: 100
+      middlewares: [compressao-estevam@file, encaixe-ratelimit, encaixe-upload]
+      tls:
+        certResolver: letsencrypt
+    http-encaixe-sslip:
+      rule: "Host(`encaixe.77-216-203-35.sslip.io`)"
+      service: encaixe
+      entryPoints: [http]
+      priority: 100
+      middlewares: [redirect-to-https@file]
+  services:
+    encaixe:
+      loadBalancer:
+        passHostHeader: true
+        servers:
+          - url: "http://encaixe:3000/"
