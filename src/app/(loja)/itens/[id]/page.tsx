@@ -13,7 +13,7 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ aba?: st
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = parseId((await params).id), e = p ? await getPublic(p[0], p[1]) : null;
-  return e ? { title: e.display_name, description: e.short_description ?? undefined, openGraph: { images: [`/i/${e.publisher}.${e.name}/icone`] } } : { title: "Extensão não encontrada" };
+  return e ? { title: e.display_name, description: e.short_description ?? undefined, alternates: { canonical: `/itens/${e.publisher}.${e.name}` }, openGraph: { type: "website", siteName: "Encaixe", locale: "pt_BR", url: `/itens/${e.publisher}.${e.name}`, images: [`/i/${e.publisher}.${e.name}/icone`] }, twitter: { card: "summary" } } : { title: "Extensão não encontrada" };
 }
 const H = ({ children }: { children: React.ReactNode }) => <h2 className="mb-[6px] text-[16px] font-semibold text-[#424242]">{children}</h2>;
 const chip = "rounded-[2px] border border-[#D6D6D6] px-[6px] py-[3px] text-[13px] hover:border-black";

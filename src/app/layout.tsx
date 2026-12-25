@@ -14,8 +14,11 @@ const url = process.env.APP_URL || "https://lojaextensoes.sysresearch.com.br";
 export const metadata: Metadata = {
   metadataBase: new URL(url),
   title: { default: "Encaixe: extensões para o VS Code", template: "%s | Encaixe" },
+  applicationName: "Encaixe",
+  authors: [{ name: "Estevam Souza", url: "https://www.estevamsouza.com.br" }],
   description: "Loja das extensões do VS Code de Estevam Souza: snippets, temas, linguagens e ferramentas. Instale pelo VS Code ou baixe o .vsix.",
-  openGraph: { type: "website", siteName: "Encaixe", locale: "pt_BR", images: ["/og.png"] },
+  openGraph: { type: "website", siteName: "Encaixe", locale: "pt_BR", images: [{ url: "/brand/og.png", width: 1200, height: 630, alt: "Encaixe, extensões para o VS Code" }] },
+  twitter: { card: "summary_large_image" },
   icons: { icon: "/icon.svg" },
 };
 export const viewport: Viewport = { themeColor: "#000000", width: "device-width", initialScale: 1 };

@@ -298,6 +298,12 @@ Um "E" em forma de colchete, o editor, com um módulo coral encaixado no meio, a
 
 Não é afiliado à Microsoft. Visual Studio Code e Visual Studio Marketplace são marcas da Microsoft.
 
+## Documentos legais, SEO e audiência
+
+- Nove documentos em `/legal` (termos, privacidade, cookies, LGPD, licença, tratamento de dados, retenção, SLA e segurança da informação). Os textos ficam em `src/lib/legal.ts`, e os nomes do rodapé em `src/lib/legal-links.ts`. Descrevem só o que o sistema faz: mudou o sistema, mude o texto. Não passaram por advogado.
+- Página 404 completa, `/sitemap.xml`, `/robots.txt`, endereço canônico, cartão de compartilhamento e ficha para buscadores. A loja aparece nos buscadores; painel e login não.
+- Audiência pelo medidor do portal (`https://sistemas.estevamsouza.com.br/m.js`), sem cookie e só nas páginas públicas.
+
 ## Licença
 
 Projeto privado de Estevam Souza. Todos os direitos reservados.

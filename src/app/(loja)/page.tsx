@@ -1,9 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Header, Footer, Lupa } from "@/components/loja/chrome";
 import { ExtCard } from "@/components/loja/card";
 import { Carousel } from "@/components/loja/carousel";
 import { listPublic, categoryCounts, catLabel, type Ext } from "@/lib/catalog";
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+const ficha = {
+  "@context": "https://schema.org", "@type": "WebSite", name: "Encaixe", url: "https://lojaextensoes.sysresearch.com.br", inLanguage: "pt-BR",
+  potentialAction: { "@type": "SearchAction", target: "https://lojaextensoes.sysresearch.com.br/busca?q={q}", "query-input": "required name=q" },
+};
 
 function Section({ title, href, items }: { title: string; href?: string; items: Ext[] }) {
   if (!items.length) return null;
@@ -21,6 +27,7 @@ export default async function Home() {
   ]);
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ficha) }} />
       <Header atual="inicio" />
       <main className="bg-[#F0F0F0]"><div className="mx-auto max-w-[1192px] px-4 pb-[48px]">
         <h1 className="pt-[60px] text-center text-[clamp(28px,4vw,40px)] font-light leading-[56px] max-sm:pt-8 max-sm:leading-tight">Extensões para o Visual Studio Code</h1>

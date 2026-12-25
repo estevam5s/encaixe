@@ -4,7 +4,7 @@ import { Header, Footer, Lupa } from "@/components/loja/chrome";
 import { ExtCard } from "@/components/loja/card";
 import { Menu } from "@/components/loja/menu";
 import { listPublic, categoryCounts, catLabel, type Ordem } from "@/lib/catalog";
-export const metadata: Metadata = { title: "Buscar extensões" };
+export const metadata: Metadata = { title: "Buscar extensões", description: "Procure entre as extensões do VS Code de Estevam Souza por nome, categoria ou número de instalações.", alternates: { canonical: "/busca" } };
 export const dynamic = "force-dynamic";
 const ORDENS: { v: Ordem; l: string }[] = [{ v: "instalacoes", l: "Instalações" }, { v: "nota", l: "Nota" }, { v: "nome", l: "Nome" }, { v: "recentes", l: "Data de publicação" }, { v: "atualizadas", l: "Data de atualização" }, { v: "tendencia", l: "Em alta" }];
 
