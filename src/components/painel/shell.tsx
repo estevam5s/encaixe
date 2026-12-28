@@ -150,7 +150,7 @@ export function Shell({ admin, pending, exts, children }: { admin: { name: strin
           <div className="relative flex h-full w-[270px] flex-col border-r border-border bg-background px-3 py-5"><button type="button" aria-label="Fechar" onClick={() => setMenu(false)} className="absolute right-3 top-6"><X size={18} /></button>{lateral}</div>
         </div>
       )}
-      <main className="px-4 pb-14 pt-6 sm:px-6 lg:ml-[236px] lg:px-8 lg:pt-8"><div className="mx-auto max-w-[1480px]">{children}</div></main>
+      <main className="px-4 pb-14 pt-6 sm:px-6 lg:ml-[236px] lg:px-6 lg:pt-7"><div className="w-full">{children}</div></main>
     </div>
   );
 }
