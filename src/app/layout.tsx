@@ -6,6 +6,7 @@ import "@fontsource/selawik/400.css";
 import "@fontsource/selawik/600.css";
 import "@fontsource/selawik/700.css";
 import "./globals.css";
+import Abertura from "@/components/abertura";
 import { Suspense } from "react";
 import { Progresso } from "@/components/ui/progresso";
 
@@ -26,7 +27,7 @@ export const viewport: Viewport = { themeColor: "#000000", width: "device-width"
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR">
-      <body><Suspense><Progresso /></Suspense>{children}</body>
+      <body><Abertura /><Suspense><Progresso /></Suspense>{children}</body>
     </html>
   );
 }
