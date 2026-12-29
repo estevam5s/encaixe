@@ -2,8 +2,8 @@
  *  Só descreve o que o sistema faz hoje: mudou o sistema, mude aqui. Revise com um advogado antes de vender o serviço. */
 export type Secao = { h: string; p?: string[]; l?: string[] };
 export type DocLegal = { slug: string; titulo: string; resumo: string; endereco?: string; secoes?: Secao[] };
-export const LEGAL_DATA = "25 de dezembro de 2026";
-export const LEGAL_ISO = "2026-12-25";
+export const LEGAL_DATA = "29 de dezembro de 2026";
+export const LEGAL_ISO = "2026-12-29";
 export const LEGAL: DocLegal[] = [
   {
     slug: "termos",
@@ -68,6 +68,7 @@ export const LEGAL: DocLegal[] = [
         h: "2. Dados de quem visita o site",
         p: [
           "Medição de audiência própria, sem cookie: página vista, cliques contados, tempo de tela, site de origem, tipo de aparelho e país, estado e cidade aproximados. O endereço IP é usado só na hora para achar a região e não é guardado; o código que evita contar a mesma pessoa duas vezes muda todo dia. O que você digita não é lido, e o sinal de privacidade do navegador (Global Privacy Control) desliga a medição.",
+          "Conversa do chat: o que você escrever, os arquivos que mandar e o e-mail, se você deixar. Serve para responder e retomar o assunto, e fica no servidor de atendimento do responsável (Chatwoot, na Contabo). Não mande senha nem documento.",
           "O servidor também registra IP, horário e endereço pedido, para segurança e para resolver defeitos.",
           "Base legal: legítimo interesse (LGPD, art. 7º, IX)."
         ]
@@ -123,7 +124,8 @@ export const LEGAL: DocLegal[] = [
         h: "1. Visitando o site",
         p: [
           "As páginas públicas não gravam cookie. Por isso não há aviso pedindo permissão.",
-          "Medição de audiência própria, sem cookie: página vista, cliques contados, tempo de tela, site de origem, tipo de aparelho e país, estado e cidade aproximados. O endereço IP é usado só na hora para achar a região e não é guardado; o código que evita contar a mesma pessoa duas vezes muda todo dia. O que você digita não é lido, e o sinal de privacidade do navegador (Global Privacy Control) desliga a medição."
+          "Medição de audiência própria, sem cookie: página vista, cliques contados, tempo de tela, site de origem, tipo de aparelho e país, estado e cidade aproximados. O endereço IP é usado só na hora para achar a região e não é guardado; o código que evita contar a mesma pessoa duas vezes muda todo dia. O que você digita não é lido, e o sinal de privacidade do navegador (Global Privacy Control) desliga a medição.",
+          "Chat: se você mandar mensagem, o navegador guarda o código da conversa, para você continuar de onde parou. Sem mensagem, nada é guardado pelo chat."
         ]
       },
       {

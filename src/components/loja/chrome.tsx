@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Script from "next/script";
+import ChatSistema from "@/components/chat-sistema";
 import { Logo } from "@/components/brand";
 import { currentAdmin } from "@/lib/auth";
 import { LEGAL_LINKS } from "@/lib/legal-links";
@@ -57,6 +58,7 @@ export async function Footer() {
         <div className="flex flex-wrap gap-x-[70px] gap-y-8">{cols.map(([t, ls]) => <div key={t} className="min-w-[150px]"><h2 className="text-[17px]">{t}</h2><ul className="mt-2.5 space-y-[6px] text-[12px]">{ls.map(([l, h]) => <li key={l}><a href={h} {...(h.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})} className="hover:underline">{l}</a></li>)}</ul></div>)}</div>
         {/* audiência do portal de sistemas: sem cookie, só na loja (o painel e o login não passam por este rodapé) */}
         <Script src="https://sistemas.estevamsouza.com.br/m.js" data-s="lojaextensoes.sysresearch.com.br" strategy="afterInteractive" />
+        <ChatSistema />
         <p className="mt-14 text-right text-[12px] max-sm:text-left">Loja independente de Estevam Souza, sem ligação com a Microsoft. Visual Studio Code e Visual Studio Marketplace são marcas da Microsoft.</p>
       </div>
     </footer>
