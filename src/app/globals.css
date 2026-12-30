@@ -34,6 +34,11 @@
 .lj-noscroll { scrollbar-width: none; } .lj-noscroll::-webkit-scrollbar { display: none; }
 .lj-fade { overflow: hidden; white-space: nowrap; }
 .lj-fade.is-long { -webkit-mask-image: linear-gradient(90deg,#000 82%,transparent); mask-image: linear-gradient(90deg,#000 82%,transparent); }
+.lj-elo { background: linear-gradient(var(--color-acc), var(--color-acc)) 0 calc(100% - 4px) / 0 1px no-repeat; transition: background-size .25s, color .15s; } .lj-elo:hover { color: #fff; background-size: 100% 1px; }
+/* assinatura do rodapé: o módulo rosa desliza e encaixa no "E" conforme a página chega ao fim */
+.lj-assina { overflow: hidden; margin-top: 12px; aspect-ratio: 1009 / 212; } .lj-assina svg { display: block; }
+@supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) { .lj-assina rect { animation: lj-encaixa linear both; animation-timeline: view(); animation-range: entry 0% cover 34%; } } }
+@keyframes lj-encaixa { from { transform: translateX(760px); } to { transform: none; } }
 .lj-menu summary { list-style: none; cursor: pointer; } .lj-menu summary::-webkit-details-marker { display: none; }
 
 /* README renderizado */
