@@ -2,11 +2,11 @@
 import { revalidatePath as revalidar } from "next/cache";
 import { esquecerCatalogo } from "@/lib/catalog";
 import { redirect } from "next/navigation";
-import { spawnSync } from "node:child_process";
 import { confirmada, requireAdmin, audit, logout } from "@/lib/auth";
 import { q, one } from "@/lib/db";
 import { enqueuePublish, patConfigured } from "@/lib/publisher";
 import { syncMarketplace } from "@/lib/marketplace";
+import { anotarTeste, guardarPat, publicador, testarPat, voltarPat } from "@/lib/pat";
 import { createToken } from "@/lib/apitoken";
 import { removeVersionFile } from "@/lib/store";
 import { novaVersao } from "@/lib/fonte";
@@ -25,7 +25,7 @@ export async function logoutAction() {
 export async function publishAction(_: R, fd: FormData): Promise<R> {
   const a = await requireAdmin();
   const versionId = Number(fd.get("version_id"));
-  if (!patConfigured()) return { erro: "O servidor está sem o token do Marketplace (VSCE_PAT). Veja Configurações." };
+  if (!patConfigured()) return { erro: "O servidor está sem o token do Marketplace. Veja Conta e token." };
   const v = await one<{ extension_id: number; version: string; publisher: string; name: string }>(
     "select v.extension_id, v.version, e.publisher, e.name from versions v join extensions e on e.id=v.extension_id where v.id=$1", [versionId]);
   if (!v) return { erro: "Versão não encontrada." };
@@ -124,12 +124,49 @@ export async function revokeSessionAction(fd: FormData) {
 
 export async function verifyPatAction(): Promise<R> {
   const a = await requireAdmin();
-  if (!patConfigured()) return { erro: "VSCE_PAT não está configurado no servidor." };
-  const pub = (process.env.PUBLISHERS || "EstevamSouza").split(",")[0].trim();
-  const r = spawnSync(/*turbopackIgnore: true*/ process.env.VSCE_BIN || "vsce", ["verify-pat", pub], { env: { PATH: process.env.PATH, HOME: "/tmp", VSCE_PAT: process.env.VSCE_PAT } as unknown as NodeJS.ProcessEnv, encoding: "utf8", timeout: 60_000 });
-  const ok = r.status === 0;
-  await audit(a.id, "verificar_token_marketplace", pub, { ok });
-  return ok ? { ok: `Token do Marketplace válido para o publisher ${pub}.` } : { erro: "O Marketplace recusou o token (vencido ou sem escopo Marketplace: Manage). Gere outro no Azure DevOps." };
+  if (!patConfigured()) return { erro: "Ainda não há token do Marketplace guardado." };
+  const r = await testarPat();
+  await anotarTeste(r);
+  await audit(a.id, "verificar_token_marketplace", publicador(), { ok: r.ok });
+  revalidatePath("/painel/conta");
+  return r.ok ? { ok: r.msg } : { erro: r.msg };
+}
+
+/** Dados da conta da Microsoft. Só o endereço e a organização: senha nunca. */
+export async function contaAction(_: R, fd: FormData): Promise<R> {
+  const a = await requireAdmin();
+  const email = String(fd.get("email") || "").trim().toLowerCase(), org = String(fd.get("organizacao") || "").trim().replace(/^https?:\/\/dev\.azure\.com\//, "").replace(/\/.*$/, ""), obs = String(fd.get("observacao") || "").trim().slice(0, 500);
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { erro: "Esse e-mail não parece certo." };
+  if (org && !/^[A-Za-z0-9][A-Za-z0-9-]{0,48}[A-Za-z0-9]?$/.test(org)) return { erro: "A organização tem só letras, números e hífen, como aparece depois de dev.azure.com/." };
+  await q("update conta_marketplace set email=$1, organizacao=$2, observacao=$3, em=now() where id=1", [email, org, obs]);
+  await audit(a.id, "conta_marketplace", publicador(), { organizacao: org });
+  revalidatePath("/painel/conta");
+  return { ok: "Conta guardada." };
+}
+
+/** Troca o token: testa no Marketplace e só guarda se ele for aceito. */
+export async function trocarPatAction(_: R, fd: FormData): Promise<R> {
+  const a = await requireAdmin();
+  if (!(await confirmada(a.session_id))) return { erro: "Confirme que é você para trocar o token.", confirmar: true };
+  const novo = String(fd.get("token") || "").trim(), tipo = fd.get("tipo") === "uma" ? "uma" as const : "todas" as const, vence = String(fd.get("vence") || "");
+  if (!/^[A-Za-z0-9_-]{40,200}$/.test(novo)) return { erro: "Isso não parece um token do Azure DevOps. Copie de novo, inteiro e sem espaços." };
+  if (vence && (!/^\d{4}-\d{2}-\d{2}$/.test(vence) || isNaN(+new Date(`${vence}T12:00:00-03:00`)))) return { erro: "Data de vencimento inválida." };
+  const r = await testarPat(novo);
+  if (!r.ok) { await audit(a.id, "trocar_token_recusado", publicador(), { recusado: r.recusado }); return { erro: `${r.msg} O token antigo continua valendo.` }; }
+  await guardarPat(novo, tipo, vence || null);
+  await anotarTeste(r);
+  await audit(a.id, "trocar_token_marketplace", publicador(), { tipo, vence: vence || null });
+  revalidatePath("/painel", "layout");
+  return { ok: "Token novo aceito e guardado cifrado. As próximas publicações já usam ele." };
+}
+
+export async function voltarPatAction(): Promise<R> {
+  const a = await requireAdmin();
+  if (!(await confirmada(a.session_id))) return { erro: "Confirme que é você para voltar ao token do servidor.", confirmar: true };
+  await voltarPat();
+  await audit(a.id, "voltar_token_servidor", publicador());
+  revalidatePath("/painel", "layout");
+  return { ok: "O token guardado aqui foi apagado. Volta a valer o do servidor." };
 }
 
 /** Tira da fila um trabalho que ainda não começou. */

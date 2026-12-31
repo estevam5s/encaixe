@@ -1,6 +1,8 @@
+import Link from "next/link";
 import { statfs } from "node:fs/promises";
 import { q, one } from "@/lib/db";
 import { patConfigured } from "@/lib/publisher";
+import { origemDoPat } from "@/lib/pat";
 import { DATA_DIR } from "@/lib/store";
 import { bytes, dateTime } from "@/lib/format";
 import { PageTitle, Pane, Badge } from "@/components/painel/ui";
@@ -24,12 +26,12 @@ export default async function Config() {
         <Pane i={1} className="col-span-12 xl:col-span-6" title="Visual Studio Marketplace">
           <dl className="mb-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-[13px]">
             <dt className="cb-muted">Publisher</dt><dd className="font-semibold">{pubs.join(", ")}</dd>
-            <dt className="cb-muted">Token (VSCE_PAT)</dt><dd>{patConfigured() ? <Badge k="ok">configurado no servidor</Badge> : <Badge k="erro">faltando</Badge>}</dd>
-            <dt className="cb-muted">Onde fica</dt><dd>só no <code>.env</code> do servidor; nunca aparece aqui nem nos logs</dd>
+            <dt className="cb-muted">Token</dt><dd>{patConfigured() ? <Badge k="ok">configurado no servidor</Badge> : <Badge k="erro">faltando</Badge>}</dd>
+            <dt className="cb-muted">Onde fica</dt><dd>{origemDoPat() === "painel" ? "guardado cifrado no banco do Encaixe" : "no .env do servidor"}; nunca aparece aqui nem nos registros</dd>
             <dt className="cb-muted">Leitura automática</dt><dd>a cada {process.env.SYNC_INTERVAL_HOURS ?? 6} horas</dd>
           </dl>
           <div className="flex flex-wrap gap-3"><VerifyPat /><SyncButton /></div>
-          <p className="cb-muted mt-4 text-[12.5px] leading-relaxed">Token vencido? No Azure DevOps, Personal access tokens, escopo Marketplace: Manage, organização All accessible organizations. Troque no <code>/opt/encaixe/.env</code> da VPS e recrie o contêiner.</p>
+          <Link href="/painel/conta" className="cb-btn mt-4 w-fit">Trocar o token ou ver a conta</Link>
         </Pane>
         <Pane i={2} className="col-span-12 xl:col-span-6" title="Aparência"><Appearance /></Pane>
         <Pane i={3} className="col-span-12 xl:col-span-6" title="Armazenamento na VPS">

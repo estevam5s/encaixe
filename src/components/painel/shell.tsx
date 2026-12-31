@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  LayoutGrid, Package, Upload, Rocket, ChartColumn, KeyRound, ShieldCheck, Settings, Moon, Sun, LogOut, Search, Store, Menu, X, MessageSquareText, ListChecks, BookOpen, Terminal, Code2, GitBranch, Pin, PinOff, ExternalLink,
+  LayoutGrid, Package, Upload, Rocket, ChartColumn, IdCard, KeyRound, ShieldCheck, Settings, Moon, Sun, LogOut, Search, Store, Menu, X, MessageSquareText, ListChecks, BookOpen, Terminal, Code2, GitBranch, Pin, PinOff, ExternalLink,
 } from "lucide-react";
 import { Simbolo } from "@/components/brand";
 import { logoutAction } from "@/app/painel/actions";
@@ -25,6 +25,7 @@ const GRUPOS = [
     { href: "/painel/avaliacoes", label: "Avaliações", icon: MessageSquareText },
   ] },
   { t: "Publicar", itens: [
+    { href: "/painel/conta", label: "Conta e token", icon: IdCard },
     { href: "/painel/tokens", label: "CLI e tokens", icon: KeyRound },
     { href: "/publicar", label: "Como publicar", icon: BookOpen },
     { href: "/cli", label: "Guia da CLI", icon: Terminal },

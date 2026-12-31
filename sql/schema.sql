@@ -244,3 +244,22 @@ create table if not exists login_steps (
   fails      int not null default 0,
   expires_at timestamptz not null
 );
+
+-- Conta da Microsoft que publica e token do Marketplace. O token entra cifrado (AES-256-GCM, chave no .env) e nunca volta para a tela.
+create table if not exists conta_marketplace (
+  id           int primary key default 1 check (id = 1),
+  email        text not null default '',
+  organizacao  text not null default '',
+  observacao   text not null default '',
+  token_enc    text,
+  token_fim    text,
+  tipo         text not null default 'todas' check (tipo in ('todas','uma')),
+  criado_em    date,
+  vence_em     date,
+  trocado_em   timestamptz,
+  testado_em   timestamptz,
+  teste_ok     boolean,
+  teste_msg    text,
+  em           timestamptz not null default now()
+);
+insert into conta_marketplace (id) values (1) on conflict do nothing;

@@ -3,6 +3,7 @@ export async function register() {
   if (!process.env.DATABASE_URL) return;
   const { migrate, one } = await import("./lib/db");
   try { await migrate(); } catch (e) { console.error("[encaixe] migração falhou", e); return; }
+  await (await import("./lib/pat")).carregarPat().catch((e) => console.error("[encaixe] token", e));
   const { startWorker } = await import("./lib/publisher");
   await startWorker().catch((e) => console.error("[encaixe] fila", e));
   const hours = Number(process.env.SYNC_INTERVAL_HOURS ?? 6);

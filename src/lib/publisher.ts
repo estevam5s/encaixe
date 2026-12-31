@@ -3,11 +3,12 @@ import { spawn } from "node:child_process";
 import { q, one } from "./db";
 import { vsixFilePath } from "./store";
 import { syncMarketplace } from "./marketplace";
+import { limpar as clean, origemDoPat, pat } from "./pat";
 
 const g = globalThis as unknown as { __encWorker?: boolean; __encBusy?: boolean };
 
 export function patConfigured() {
-  return (process.env.VSCE_PAT || "").length > 20;
+  return origemDoPat() !== null;
 }
 
 /** Põe uma versão na fila de publicação no Marketplace. Devolve o id do trabalho. */
@@ -26,18 +27,11 @@ export async function enqueuePublish(extensionId: number, versionId: number, via
   return r!.id;
 }
 
-function clean(s: string) {
-  const pat = process.env.VSCE_PAT;
-  let out = s.replace(/\x1b\[[0-9;]*m/g, "");
-  if (pat) out = out.split(pat).join("[token]");
-  return out.replace(/[A-Za-z0-9]{52,}/g, "[oculto]");
-}
-
 function runVsce(file: string): Promise<{ code: number; out: string }> {
   return new Promise((resolve) => {
     const bin = process.env.VSCE_BIN || "vsce";
     const child = spawn(/*turbopackIgnore: true*/ bin, ["publish", "--packagePath", file, "--skip-duplicate"], {
-      env: { PATH: process.env.PATH, HOME: "/tmp", VSCE_PAT: process.env.VSCE_PAT ?? "", NODE_NO_WARNINGS: "1" } as unknown as NodeJS.ProcessEnv,
+      env: { PATH: process.env.PATH, HOME: "/tmp", VSCE_PAT: pat(), NODE_NO_WARNINGS: "1" } as unknown as NodeJS.ProcessEnv,
       stdio: ["ignore", "pipe", "pipe"],
     });
     let out = "";
@@ -67,7 +61,7 @@ export async function tick() {
       const log = (line: string) => q("update publish_jobs set log = log || $2 where id=$1", [job.id, `[${new Date().toISOString().slice(11, 19)}] ${line}\n`]);
       try {
         await log(`Publicando ${id} ${job.version} no Visual Studio Marketplace`);
-        if (!patConfigured()) throw new Error("VSCE_PAT não está configurado no servidor.");
+        if (!patConfigured()) throw new Error("Falta o token do Marketplace. Troque em Conta e token.");
         const file = await vsixFilePath(id, job.version);
         if (!file) throw new Error("O arquivo .vsix desta versão não está no servidor.");
         const r = await runVsce(file);

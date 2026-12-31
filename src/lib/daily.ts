@@ -1,11 +1,12 @@
 import "server-only";
 import { q, one } from "./db";
+import { pat } from "./pat";
 
 /** Um dia de uma extensão, como o Marketplace mostra para o dono do publisher. */
 type Daily = { version?: string; statisticDate: string; counts?: { installCount?: number; uninstallCount?: number; webDownloadCount?: number; webPageViews?: number } };
 
 async function fetchDaily(publisher: string, name: string, days: number): Promise<Daily[]> {
-  const auth = "Basic " + Buffer.from(":" + (process.env.VSCE_PAT ?? "")).toString("base64");
+  const auth = "Basic " + Buffer.from(":" + pat()).toString("base64");
   const r = await fetch(`https://marketplace.visualstudio.com/_apis/gallery/publishers/${encodeURIComponent(publisher)}/extensions/${encodeURIComponent(name)}/stats?days=${days}&api-version=7.1-preview.1`,
     { headers: { authorization: auth, accept: "application/json", "user-agent": "encaixe/1.1" }, signal: AbortSignal.timeout(20_000), cache: "no-store" });
   if (!r.ok) throw new Error(`Marketplace respondeu ${r.status} nas estatísticas diárias`);
@@ -14,7 +15,7 @@ async function fetchDaily(publisher: string, name: string, days: number): Promis
 
 /** Guarda instalações, desinstalações, downloads e visitas por dia. A primeira leitura busca um ano; as outras, 20 dias. */
 export async function syncDaily(): Promise<number> {
-  if ((process.env.VSCE_PAT || "").length < 20) return 0;
+  if (pat().length < 20) return 0;
   const exts = await q<{ id: number; publisher: string; name: string; has: boolean }>(
     "select id, publisher, name, exists(select 1 from daily_events d where d.extension_id=e.id) has from extensions e where mk_id is not null");
   let rows = 0;
